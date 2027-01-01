@@ -4,25 +4,26 @@ on:
 jobs:
   activation:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     container:
-      image: unityci/editor:ubuntu-2022.3.1f1-android-4
+      image: unityci/editor:ubuntu-6000.0.87f1-android-4
       options: --user root
     steps:
-      - name: Activate with Unity account
+      - name: Activate personal via licensing client
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
           set +e
           LC=$(find / -name "Unity.Licensing.Client" -type f 2>/dev/null | head -1)
-          echo "client path: $LC"
-          echo "== help =="
-          "$LC" --help 2>&1 | head -60
+          echo "client: $LC"
+          "$LC" --version
           echo "== activate-all include-personal =="
           "$LC" --activate-all --include-personal --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" 2>&1 | tail -40
           echo "activate-exit=${PIPESTATUS[0]}"
           echo "== status =="
-          "$LC" --status 2>&1 | tail -20
-          find / -iname "*.ulf" 2>/dev/null | head
-          echo "== editor license check =="
-          unity-editor -batchmode -nographics -quit -logFile - 2>&1 | grep -i -E "licens|entitle|personal" | tail -30
+          "$LC" --status 2>&1 | tail -30
+          echo "== editor check =="
+          unity-editor -batchmode -nographics -quit -logFile - 2>&1 | grep -i -E "licens|entitle|personal|Editor version" | tail -30
