@@ -14,15 +14,15 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
           set +e
-          unity-editor -batchmode -nographics -quit -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -logFile - 2>&1 | tail -150
-          echo "unity-exit=${PIPESTATUS[0]}"
-          echo "== license files =="
-          find / -iname "*.ulf" -o -iname "Unity_lic*" 2>/dev/null | head
-          ls -la /root/.local/share/unity3d/Unity 2>/dev/null
-      - name: Upload unity log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unity_log
-          path: /root/.local/share/unity3d/Unity/*.log
-          if-no-files-found: ignore
+          LC=$(find / -name "Unity.Licensing.Client" -type f 2>/dev/null | head -1)
+          echo "client path: $LC"
+          echo "== help =="
+          "$LC" --help 2>&1 | head -60
+          echo "== activate-all include-personal =="
+          "$LC" --activate-all --include-personal --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" 2>&1 | tail -40
+          echo "activate-exit=${PIPESTATUS[0]}"
+          echo "== status =="
+          "$LC" --status 2>&1 | tail -20
+          find / -iname "*.ulf" 2>/dev/null | head
+          echo "== editor license check =="
+          unity-editor -batchmode -nographics -quit -logFile - 2>&1 | grep -i -E "licens|entitle|personal" | tail -30
