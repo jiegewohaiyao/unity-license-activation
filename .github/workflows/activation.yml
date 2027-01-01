@@ -8,13 +8,21 @@ jobs:
       image: unityci/editor:ubuntu-2022.3.1f1-android-4
       options: --user root
     steps:
-      - name: Create manual activation file
+      - name: Activate with Unity account
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
           set +e
-          unity-editor -batchmode -nographics -logFile - -createManualActivationFile -quit
-          ls -la
-      - name: Expose as artifact
+          unity-editor -batchmode -nographics -quit -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -logFile - 2>&1 | tail -150
+          echo "unity-exit=${PIPESTATUS[0]}"
+          echo "== license files =="
+          find / -iname "*.ulf" -o -iname "Unity_lic*" 2>/dev/null | head
+          ls -la /root/.local/share/unity3d/Unity 2>/dev/null
+      - name: Upload unity log
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Unity_Manual_Activation_File
-          path: "*.alf"
+          name: unity_log
+          path: /root/.local/share/unity3d/Unity/*.log
+          if-no-files-found: ignore
