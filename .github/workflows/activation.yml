@@ -8,7 +8,7 @@ jobs:
       run:
         shell: bash
     container:
-      image: unityci/editor:ubuntu-6000.0.87f1-android-4
+      image: unityci/editor:ubuntu-6000.3.30f1-android-4
       options: --user root
     steps:
       - name: Activate personal via licensing client
