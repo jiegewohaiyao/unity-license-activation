@@ -7,13 +7,6 @@ jobs:
     steps:
       - name: query docker hub 6000
         run: |
-          for p in 1 2 3 4 5; do
-            curl -s "https://hub.docker.com/v2/repositories/unityci/editor/tags?page_size=100&page=$p&name=6000" | python3 -c "
-import sys,json
-d=json.load(sys.stdin)
-for t in d.get('results',[]):
-    n=t['name']
-    if n.startswith('ubuntu-') and n.endswith('-4') or n.endswith('-4.0'):
-        print(n)
-"
+          for p in 1 2 3 4; do
+            curl -s "https://hub.docker.com/v2/repositories/unityci/editor/tags?page_size=100&page=$p&name=6000" | python3 -c "import sys,json; print('\n'.join(t['name'] for t in json.load(sys.stdin).get('results',[]) if t['name'].startswith('ubuntu-') and '-4' in t['name']))"
           done
