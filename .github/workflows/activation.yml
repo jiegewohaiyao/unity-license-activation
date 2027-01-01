@@ -5,14 +5,14 @@ jobs:
   activation:
     runs-on: ubuntu-latest
     container:
-      image: unityci/editor:ubuntu-2022.3.17f1-linux-3
+      image: unityci/editor:ubuntu-2022.3.1f1-android-4
       options: --user root
     steps:
       - name: Create manual activation file
         run: |
           set +e
           unity-editor -batchmode -nographics -logFile - -createManualActivationFile -quit
-          ls -la *.alf || true
+          ls -la
       - name: Expose as artifact
         uses: actions/upload-artifact@v4
         with:
